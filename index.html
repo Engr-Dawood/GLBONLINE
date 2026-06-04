@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GLB Studio Pro</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+  <!-- Top bar -->
+  <header id="topbar">
+    <div class="brand">
+      <button class="icon-btn" id="toggleLeft" title="Toggle hierarchy (1)">☰</button>
+      🧊 <b>GLB Studio</b> <span class="pro">PRO</span>
+    </div>
+    <div class="top-actions">
+      <label class="file-btn">📁 Upload .glb<input type="file" id="fileInput" accept=".glb,.gltf" hidden /></label>
+      <button class="btn" id="screenshot">📸 Screenshot</button>
+      <button class="btn" id="exportGlb">💾 Export GLB</button>
+      <button class="btn" id="themeToggle">🌗</button>
+      <button class="icon-btn" id="toggleRight" title="Toggle tools (2)">⚙</button>
+    </div>
+  </header>
+
+  <div id="body">
+    <!-- LEFT: Scene tree -->
+    <aside id="left">
+      <h2>Scene Hierarchy</h2>
+      <div id="tree" class="tree"></div>
+      <h2>Stats</h2>
+      <div id="stats" class="stats">
+        <div>FPS: <span id="fps">—</span></div>
+        <div>Meshes: <span id="meshCount">0</span></div>
+        <div>Polygons: <span id="polyCount">0</span></div>
+        <div>Vertices: <span id="vertCount">0</span></div>
+        <div>Materials: <span id="matCountStat">0</span></div>
+      </div>
+    </aside>
+
+    <!-- CENTER: Viewport -->
+    <main id="viewport">
+      <!-- Floating reopen tabs (show when a sidebar is collapsed) -->
+      <button class="edge-tab left hidden" id="openLeft" title="Open hierarchy">▸</button>
+      <button class="edge-tab right hidden" id="openRight" title="Open tools">◂</button>
+
+      <div id="dropHint">Drag &amp; drop a <b>.glb</b> here — or click Upload</div>
+      <div id="progressWrap" class="hidden"><div id="progressBar"></div><span id="progressTxt">0%</span></div>
+      <div id="viewCube" class="viewcube">
+        <button data-v="front">F</button><button data-v="back">B</button>
+        <button data-v="left">L</button><button data-v="right">R</button>
+        <button data-v="top">T</button><button data-v="iso">ISO</button>
+      </div>
+    </main>
+
+    <!-- RIGHT: Tools -->
+    <aside id="right">
+      <!-- View -->
+      <section class="panel">
+        <h2>🎥 View</h2>
+        <div class="row2">
+          <button class="btn" id="autoRotate">🔄 360°</button>
+          <button class="btn" id="resetView">🎯 Reset</button>
+        </div>
+        <div class="row2">
+          <button class="btn" id="toggleGrid">▦ Grid</button>
+          <button class="btn" id="toggleShadow">🌑 Shadow</button>
+        </div>
+        <button class="btn" id="toggleOrtho">📐 Ortho / Persp</button>
+        <label class="slider">Rotate Speed<input type="range" id="rotSpeed" min="0.5" max="10" step="0.5" value="2"></label>
+        <label class="slider">FOV<input type="range" id="fov" min="20" max="100" step="1" value="50"></label>
+      </section>
+
+      <!-- Environment -->
+      <section class="panel">
+        <h2>💡 Environment</h2>
+        <label class="slider">Background<input type="color" id="bgColor" value="#1b1b24"></label>
+        <label class="slider">Light<input type="range" id="lightInt" min="0" max="8" step="0.1" value="2.5"></label>
+        <label class="slider">Ambient<input type="range" id="ambInt" min="0" max="3" step="0.1" value="0.6"></label>
+        <label class="slider">Env (IBL)<input type="range" id="envInt" min="0" max="3" step="0.05" value="1"></label>
+        <label class="check"><input type="checkbox" id="useEnvBg"> Use env as background</label>
+      </section>
+
+      <!-- Materials -->
+      <section class="panel">
+        <h2>🎨 Materials</h2>
+        <select id="materialList" size="4"></select>
+        <label class="slider">Color<input type="color" id="matColor" value="#ffffff"></label>
+        <label class="slider">Emissive<input type="color" id="matEmissive" value="#000000"></label>
+        <label class="slider">Metalness<input type="range" id="matMetal" min="0" max="1" step="0.01" value="0"></label>
+        <label class="slider">Roughness<input type="range" id="matRough" min="0" max="1" step="0.01" value="1"></label>
+        <label class="slider">Opacity<input type="range" id="matOpacity" min="0" max="1" step="0.01" value="1"></label>
+        <label class="slider">Emissive Pwr<input type="range" id="matEmInt" min="0" max="5" step="0.05" value="1"></label>
+        <div class="row2">
+          <label class="check"><input type="checkbox" id="matWire"> Wireframe</label>
+          <label class="check"><input type="checkbox" id="matFlat"> Flat</label>
+        </div>
+        <label class="check"><input type="checkbox" id="matDouble"> Double-sided</label>
+        <div class="row2">
+          <button class="btn small" id="addMaterial">➕ Replace</button>
+          <button class="btn small danger" id="removeMaterial">🗑 Reset</button>
+        </div>
+        <div class="row2">
+          <button class="btn small" id="randomMat">🎲 Random</button>
+          <button class="btn small" id="applyAll">⇶ Apply All</button>
+        </div>
+        <label class="file-btn small">🖼 Replace Texture<input type="file" id="texInput" accept="image/*" hidden></label>
+      </section>
+
+      <!-- Transform -->
+      <section class="panel">
+        <h2>📦 Transform</h2>
+        <label class="slider">Scale<input type="range" id="trScale" min="0.1" max="5" step="0.05" value="1"></label>
+        <label class="slider">Rot Y<input type="range" id="trRotY" min="0" max="360" step="1" value="0"></label>
+        <div class="row2">
+          <button class="btn small" id="recenter">🎯 Center</button>
+          <button class="btn small" id="normalize">📏 Normalize</button>
+        </div>
+      </section>
+
+      <!-- Geometry -->
+      <section class="panel">
+        <h2>🔻 Geometry</h2>
+        <label class="slider">Simplify<input type="range" id="retopoStrength" min="0.1" max="0.95" step="0.05" value="0.5"></label>
+        <button class="btn" id="retopo">Simplify / Decimate</button>
+        <div class="row2">
+          <button class="btn small" id="recalcNormals">↻ Normals</button>
+          <button class="btn small" id="restoreModel">⟲ Restore</button>
+        </div>
+      </section>
+
+      <!-- Animation -->
+      <section class="panel" id="animPanel">
+        <h2>🎬 Animation</h2>
+        <select id="animList"></select>
+        <div class="row2">
+          <button class="btn small" id="animPlay">▶ Play</button>
+          <button class="btn small" id="animStop">⏹ Stop</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.161.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.161.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
